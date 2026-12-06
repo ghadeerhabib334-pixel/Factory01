@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Hall — Press-Fit &amp; M1 Epson T3 Cells</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23eab308'/><path d='M6 24V12l7 4v-4l7 4V8h6v16z' fill='%230f172a'/></svg>">
+  <link rel="stylesheet" href="./factory/factory.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./press-leak-cell/vendor/three/build/three.module.js",
+      "three/addons/": "./factory/vendor/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c3d"></canvas>
+  <div id="crosshair" class="hidden"></div>
+
+  <div id="hudTop">
+    <div class="hud-box">
+      <div class="hud-title">BAY 01 · PRODUCTION HALL</div>
+      <div class="hud-sub">
+        <span id="clock">--:--:--</span>
+        <span id="qBadge">GFX: HIGH [F1]</span>
+        <span id="mBadge">AUDIO: ON [M]</span>
+        <span>HELP [H]</span>
+      </div>
+    </div>
+    <div id="cellHud"></div>
+  </div>
+
+  <div id="mapWrap">
+    <canvas id="minimap" width="180" height="120"></canvas>
+    <div class="map-legend">[1] Press Cell · [2] M1 Cell · [0] Entrance</div>
+  </div>
+
+  <div id="prompt" class="hidden">
+    <div id="promptTitle"></div>
+    <div id="promptHint"></div>
+  </div>
+
+  <div id="startScreen">
+    <div class="start-card">
+      <h1>Production Hall — Bay 01</h1>
+      <p>Walk between the <b>Press-fit + leak-test cell</b> and the <b>M1 × Epson T3 inspect-and-sort station</b> in first person. Operate each cell from its HMI pedestal, test the interlocked guard gates, or open the full engineering control panel.</p>
+      <div class="keys-grid">
+        <kbd>W A S D</kbd><span>Walk (hold <kbd>Shift</kbd> brisk walk, <kbd>C</kbd> crouch)</span>
+        <kbd>Mouse</kbd><span>Look around (click viewport to lock cursor, <kbd>Esc</kbd> to release)</span>
+        <kbd>E</kbd><span>Operate HMI button / open gate / open full cell panel</span>
+        <kbd>Q</kbd><span>Cycle fault runs while aiming at an HMI screen</span>
+        <kbd>1 / 2 / 0</kbd><span>Auto-walk to Cell 01 (Press), Cell 02 (M1), or Entrance</span>
+        <kbd>F1 / M / H</kbd><span>Graphics quality · Mute audio · Help</span>
+      </div>
+      <div id="loadBox">
+        <div id="loadMsg">Initializing...</div>
+        <div id="loadBar"><div id="loadFill"></div></div>
+      </div>
+      <button id="enterBtn" class="hidden">Enter Production Hall</button>
+    </div>
+  </div>
+
+  <div id="helpModal" class="hidden">
+    <div class="start-card">
+      <h1>Shop-Floor Controls &amp; Safety</h1>
+      <div class="keys-grid">
+        <kbd>W A S D / Arrows</kbd><span>Walk (<kbd>Shift</kbd> brisk walk, <kbd>C</kbd> crouch)</span>
+        <kbd>E</kbd><span>Press Start / Stop / Reset / E-Stop, open/close gate, or open full panel on HMI screen</span>
+        <kbd>Q</kbd><span>Cycle simulated fault runs on the HMI screen</span>
+        <kbd>1 / 2 / 0</kbd><span>Auto-walk to Cell 01, Cell 02, or Entrance</span>
+        <kbd>Safety restart</kbd><span>Opening a gate or hitting E-Stop triggers a stop. To restart: close gate / release E-Stop → <b>Reset</b> (blue) → <b>Start</b> (green).</span>
+      </div>
+      <button id="helpClose">Close</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="hidden">
+    <div id="overlayBar">
+      <b id="overlayTitle">Control Panel</b>
+      <button id="overlayClose">Close (Esc)</button>
+    </div>
+    <iframe id="overlayFrame" title="Machine Control Panel"></iframe>
+  </div>
+
+  <script type="module" src="./factory/main.js"></script>
+</body>
+</html>
