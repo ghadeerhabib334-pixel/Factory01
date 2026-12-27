@@ -1,62 +1,120 @@
-# Production Hall — Bay 01 (Factory01)
+# Production Hall: Bay 01
 
-An interactive first-person 3D production hall built with Three.js where you can walk between two automated manufacturing cells, operate them from their HMI pedestals, test interlocked safety guard gates, and open each cell's full engineering control panel.
+**A walkable, first-person 3D factory hall in the browser.** Two automated manufacturing cells run inside it. You can operate each one from its HMI pedestal, trip the safety interlocks, and open its full engineering control panel.
 
-## Live Demo
+### [▶ Launch the live demo](https://ghadeerhabib334-pixel.github.io/Factory01/)
 
-**[Launch Production Hall](https://ghadeerhabib334-pixel.github.io/Factory01/)**
+> The first visit downloads about 20 MB of 3D models, so it can take a few seconds. A desktop browser with a mouse and keyboard works best.
 
-> Note: The initial load downloads ~20 MB of 3D `.glb` cell models, so it may take a few seconds on first visit.
+![Production hall entrance with both cells](docs/images/entrance.jpg)
 
-## Cells Included
+| Cell 01: press-fit and leak test | Cell 02: inspect and sort |
+| --- | --- |
+| ![Cell 01](docs/images/press-cell.jpg) | ![Cell 02](docs/images/m1-cell.jpg) |
+| **Operator HMI** | **Full control panel** |
+| ![HMI pedestal](docs/images/hmi.jpg) | ![Engineering control panel](docs/images/control-panel.jpg) |
 
-- **Cell 01 — Press-Fit + Leak-Test Cell** (`press-leak-cell/`): Automated press-fit and leak-testing station with interlocked guard gates, HMI controls, and simulated fault runs.
-- **Cell 02 — M1 × Epson T3 Station** (`m1-epson-t3/`): FabKit M1 inspect-and-sort cell featuring an Epson T3-401S SCARA robot.
+## Purpose
+
+Cell simulations are usually viewed from an orbiting camera. This project puts two of them in a realistic hall at human scale, so you can see how an operator would approach, run, stop and restart them.
+
+## Who made what
+
+| Part | Author |
+| --- | --- |
+| Production hall, first-person player, HMI pedestals, safety interlocks, audio, minimap and cell integration (`factory/`) | This repository |
+| Both machine cells and their simulators (`press-leak-cell/`, `m1-epson-t3/`) | [Sergiu-Dan Stan](https://github.com/sergiudanstan), MIT License |
+| Machine models, robot CAD, textures, Three.js | See [credits](factory/CREDITS.md) |
+
+## Features
+
+- **First-person movement** with walking, crouching, collision, and auto-walk to each cell
+- **Working HMI pedestals** with Start, Stop, Reset and E-Stop
+- **Interlocked guard gates** that stop the cell when opened
+- **Simulated fault runs**, such as leaking parts or low air supply
+- **Post-processed rendering**: ambient occlusion, bloom, anti-aliasing and PBR materials, with a quality toggle
+
+## How it works
+
+```mermaid
+flowchart LR
+    P[Player and collision] --> I[Interaction]
+    I --> H[HMI pedestal and guard gate]
+    H --> S[Safety state machine]
+    S -->|run or freeze| C1[Cell 01 simulator]
+    S -->|run or freeze| C2[Cell 02 simulator]
+    C1 --> R[Three.js scene and post-processing]
+    C2 --> R
+```
+
+### Safety logic
+
+A stopped cell never restarts by itself. The operator has to clear the cause, press **Reset**, then press **Start**.
+
+```mermaid
+stateDiagram-v2
+    [*] --> AUTO
+    AUTO --> PSTOP: gate opened
+    AUTO --> ESTOP: E-Stop pressed
+    PSTOP --> RESET_REQ: gate closed
+    ESTOP --> RESET_REQ: E-Stop released
+    RESET_REQ --> IDLE: Reset
+    IDLE --> AUTO: Start
+```
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
-| `W` `A` `S` `D` / Arrow Keys | Walk (`Shift` to walk faster, `C` to crouch) |
-| `Mouse` | Look around (click viewport to lock cursor, `Esc` to release) |
-| `E` | Operate HMI buttons (Start / Stop / Reset / E-Stop), open/close guard gates, or open the full cell control panel |
-| `Q` | Cycle simulated fault runs while aiming at an HMI screen |
-| `1` / `2` / `0` | Auto-walk to Cell 01 (Press), Cell 02 (M1), or Entrance |
-| `F1` | Toggle graphics quality |
-| `M` | Mute / unmute audio |
-| `H` | Toggle help overlay |
+| `W` `A` `S` `D` / arrows | Walk (`Shift` faster, `C` crouch) |
+| Mouse | Look around (click to lock, `Esc` to release) |
+| `E` | Use an HMI button, a gate or the full control panel |
+| `Q` | Cycle fault runs while aiming at an HMI |
+| `1` / `2` / `0` | Auto-walk to Cell 01, Cell 02 or the entrance |
+| `F1` / `M` / `H` | Graphics quality / mute / help |
 
-### Safety Restart Procedure
+## Results
 
-Opening an interlocked guard gate or pressing E-Stop halts the cell. To resume operation:
-1. Close the guard gate / release the E-Stop.
-2. Press **Reset** (blue button).
-3. Press **Start** (green button).
+Checked on 27 December 2026:
 
-## Run Locally
+| Check | Result |
+| --- | --- |
+| Hall browser test: loading, interlocks, collisions, pose match with the original cells | All passed, no runtime errors |
+| Cell 01 simulator checks | 40 / 40 |
+| Cell 02 simulator checks | 29 / 29 |
 
-Because the app uses ES modules and loads `.glb` / `.hdr` assets, serve it over HTTP rather than opening `index.html` directly from disk.
+## Run locally
 
-**Windows:**
-Double-click `start-factory.bat` (starts a local server at `http://127.0.0.1:8800/` and opens it in your browser).
+The app loads modules and models, so it needs a local server.
 
-**Any OS (Python 3):**
 ```bash
 python -m http.server 8800 --bind 127.0.0.1
 ```
-Then open `http://127.0.0.1:8800/` in your browser.
 
-## Project Structure
+Then open `http://127.0.0.1:8800/`. On Windows you can double-click `start-factory.bat` instead (it also needs Python).
 
-```text
-.
-├── index.html           # Main Production Hall entry point
-├── start-factory.bat    # Windows one-click local server launcher
-├── factory/             # 3D hall, player controller, audio, materials, cell integrations, PBR assets
-├── press-leak-cell/     # Cell 01: Press-fit + leak-test station & standalone control panel
-└── m1-epson-t3/         # Cell 02: M1 × Epson T3 station & standalone control panel
+**Run the checks** (Node.js, plus Chrome or Edge on Windows for the hall test):
+
+```bash
+node press-leak-cell/tests/run.mjs
+node m1-epson-t3/tests/run.mjs
+cd factory/tools && npm ci && node check.mjs
 ```
 
-## Credits & Third-Party Notices
+## Project structure
 
-See [factory/CREDITS.md](factory/CREDITS.md) for full licensing and attribution details (Three.js, Poly Haven CC0 textures/HDRI, FabKit M1, Epson T3-401S, and cell simulation code).
+```text
+index.html          Hall entry point
+factory/            Hall, player, interaction, audio, materials and cell integration
+press-leak-cell/    Cell 01 and its standalone control panel
+m1-epson-t3/        Cell 02 and its standalone control panel
+docs/images/        README screenshots
+```
+
+## Built with
+
+JavaScript (ES modules), Three.js r181, WebGL, Playwright
+
+## Limits
+
+This is a visual and teaching simulation, not a validated machine or safety design.
